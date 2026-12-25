@@ -40,13 +40,25 @@ const click=(act,more={})=>handlers.click({target:{closest:()=>({dataset:{act,..
 const submit=(form,values,extra={})=>handlers.submit({target:{dataset:{form,...extra},values},preventDefault(){}});
 const db=()=>JSON.parse(storage.get('verma-demo-v1'));
 const view=name=>handlers.click({target:{closest:()=>({dataset:{view:name}})}});
-assert.equal((app.innerHTML.match(/<img src=/g)||[]).length,5);
+assert.equal((app.innerHTML.match(/<img src=/g)||[]).length,13);
 assert.equal((app.innerHTML.match(/<figure>/g)||[]).length,4);
+assert.equal((app.innerHTML.match(/class="doctor-photo"/g)||[]).length,8);
+assert.equal((app.innerHTML.match(/AI illustration · Not actual photo/g)||[]).length,8);
+const publicDoctorPhotos=[...app.innerHTML.matchAll(/<img src="([^"]+)" width="90" height="112" class="doctor-photo"/g)].map(m=>m[1]);
+assert.equal(new Set(publicDoctorPhotos).size,8);
+for(let i=1;i<=8;i++){
+  const id='d'+i;
+  const card=[...app.innerHTML.matchAll(/<article class="doc">([\s\S]*?)<\/article>/g)][i-1][1];
+  assert(card.includes('data-doctor="'+id+'"'));
+  if(!file.endsWith('.html')) assert(card.includes('assets/doctor-'+id+'.webp'));
+}
+
 assert.match(app.innerHTML,/AI-generated concept · Not an actual photo/);
 assert.match(app.innerHTML,/not photographs of its actual facilities/);
 click('language');
 assert.equal(doc.documentElement.lang,'hi');
 assert.match(app.innerHTML,/वास्तविक फोटो नहीं/);
+assert.equal((app.innerHTML.match(/एआई चित्र · वास्तविक फोटो नहीं/g)||[]).length,8);
 click('language');
 assert.equal(doc.documentElement.lang,'en');
 click('book');
@@ -99,4 +111,4 @@ click('reset');click('reset-confirm');
 assert.equal(db().patients.length,3);
 assert.equal(db().visits.length,0);
 assert.equal(db().bills.length,1);
-console.log('PASS: '+path.basename(file)+' — five disclosed visuals, Hindi toggle, appointment, reception confirmation, patient registration/check-in, consultation, billing, payment, invoice, search, and reset.');
+console.log('PASS: '+path.basename(file)+' — five disclosed facility visuals, eight distinct disclosed doctor portraits, Hindi toggle, appointment, reception confirmation, patient registration/check-in, consultation, billing, payment, invoice, search, and reset.');
